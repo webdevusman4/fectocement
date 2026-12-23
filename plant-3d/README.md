@@ -15,7 +15,7 @@ Figures in `stages.js` are sample data. Confirm each one with Fecto before launc
 | `bake.py`, `export.py` | light bake in Blender, then the GLB |
 | `viewer.js`, `stages.js`, `index.html` | the page: camera, animation, stage copy |
 | `shots.js`, `live.js`, `skyline.py` | checks: stage screenshots, page test on desktop and phone sizes, hill outline against the photo |
-| `video.js`, `clips.sh`, `loopcheck.js` | tour clips rendered frame by frame (12 s loops and 5 s flights), check that they join without a jump |
+| `video.js`, `clips.sh`, `loopcheck.js` | website clips rendered frame by frame (per stage: zoom in, 12 s loop, zoom out; plus the full tour), check that they join without a jump |
 | `pack.py` | single-file preview |
 
 Rebuild: `npm install`, then `PY=/path/to/python ./rebuild.sh`

@@ -55,7 +55,7 @@ const bin = async (f) => { const b = await (await fetch(url(f))).arrayBuffer(); 
 let done = 0; const TOTAL = 33; const step = () => { done++; const e = $('#bar'); if (e) e.style.transform = `scaleX(${Math.min(1, done / TOTAL)})`; };
 
 /* ───────── world ───────── */
-const movers = { belts: [], trucks: [] }; let kiln, terrainH;
+const movers = { belts: [], trucks: [], diggers: [] }; let kiln, terrainH;
 const v3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 let D; const uv = (u, v, z = 0) => new THREE.Vector3(D.uv[0][0] + u * D.uv[1][0] + v * D.uv[2][0], z, -(D.uv[0][1] + u * D.uv[1][1] + v * D.uv[2][1]));
 
@@ -125,7 +125,7 @@ async function plant() {
   const g = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url('plant.glb'))).scene; step(); const lm = await tex('light.webp', { srgb: 1, rep: 0 }); lm.channel = 1; const T = {}, M = {};
   await Promise.all(['concrete', 'clad', 'steel', 'shell', 'gravel', 'solar', 'glass'].map(async (k) => { const [c, n] = await Promise.all([tex(k + '_c.webp', { srgb: 1 }), tex(k + '_n.webp')]); T[k] = [c, n]; }));
   const get = (k, path) => { const id = k + path; if (M[id]) return M[id]; const hard = ['steel', 'shell', 'glass', 'solar'].includes(k), o = { map: T[k][0], normalMap: T[k][1], vertexColors: true }; if (path === 'L') { o.lightMap = lm; o.lightMapIntensity = PI_SC; }
-    const m = hard ? new THREE.MeshPhongMaterial({ ...o, shininess: { steel: 26, shell: 14, glass: 90, solar: 60 }[k], specular: { steel: 0x4a443c, shell: 0x32241c, glass: 0x666666, solar: 0x555555 }[k] }) : new THREE.MeshLambertMaterial(o); m.normalScale.set(.85, .85); m.userData.key = k; return (M[id] = patch(m, path, { refl: { steel: .05, glass: .10, solar: .05 }[k] || 0 })); };
+    const m = hard ? new THREE.MeshPhongMaterial({ ...o, shininess: { steel: 26, shell: 14, glass: 90, solar: 60 }[k], specular: { steel: 0x4a443c, shell: 0x32241c, glass: 0x666666, solar: 0x555555 }[k] }) : new THREE.MeshLambertMaterial(o); m.normalScale.set(.85, .85); m.userData.key = k; return (M[id] = patch(m, path, { refl: { steel: .05, glass: .10, solar: .05 }[k] || 0, after: k === 'solar' ? 'reflectedLight.directSpecular += vec3(.95,.74,.52)*.11*pow(.5+.5*cos(6.28318*(vWP.x*.0062-vWP.z*.0035-uT/12.)), 9.);' : '' })); };   // a soft sky reflection drifts over the solar panels
   const groups = {}; const all = []; g.updateMatrixWorld(true); g.traverse((o) => { if (o.isMesh) all.push(o); });
   for (const o of all) { let n = o; while (n && !n.name.includes('|')) n = n.parent; const [z, p, k] = n.name.split('|'); const moving = !['L', 'S', 'r'].includes(p); o.material = get(k, p === 'r' ? 'S' : moving ? 'H' : p); const mw = o.matrixWorld.clone(); o.castShadow = !(z === 'veh'); o.receiveShadow = true; o.removeFromParent(); mw.decompose(o.position, o.quaternion, o.scale); o.updateMatrix(); o.matrixAutoUpdate = false; if (moving) (groups[p] ||= new THREE.Group()).add(o); else { scene.add(o); if (z === 'solar') o.castShadow = false; if (z === 'shed' && k === 'clad') o.receiveShadow = false; } }
   // kiln: slope, direction, then spin about its own axis
@@ -139,7 +139,7 @@ async function plant() {
   const place = (k, still) => { const o = groups[k].clone(); o.traverse((c) => { if (c.isMesh) c.castShadow = !!still; }); const w = new THREE.Group(); w.add(o); const s = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), shadowM); s.renderOrder = 6; w.userData.sh = s; scene.add(w, s); return w; };
   movers.shadow = (w, len) => { const s = w.userData.sh; s.position.copy(w.position).add(new THREE.Vector3(-D.sun[0] * 1.6, .12, D.sun[1] * 1.6)); s.rotation.y = w.rotation.y; s.scale.set(len + 3.2, 1, 6.6); };
   for (const [k, u, v, a] of [['cargo', 128.5, 6, -1.02], ['tanker', 141, 1, -.9], ['cargo', 97, 6, .4]]) { const w = place(k, 1); w.position.copy(uv(u, v, .06)); w.rotation.y = Math.atan2(-D.uv[1][1], D.uv[1][0]) * -1 + a; w.userData.sh.visible = false; }
-  for (const [x, y, a, s] of [[-184, 466, .15, 1.35], [-162, 431, .35, 1.35], [-112, 497, 2.7, 1.5], [-140, 508, .9, 1.4], [-196, 497, -.5, 1.4]]) { const w = place('digger', 1); w.position.set(x, terrainH(x, -y) - .1, -y); w.rotation.y = a; w.scale.setScalar(s); w.userData.sh.visible = false; }
+  for (const [x, y, a, s] of [[-184, 466, .15, 1.35], [-162, 431, .35, 1.35], [-112, 497, 2.7, 1.5], [-140, 508, .9, 1.4], [-196, 497, -.5, 1.4]]) { const w = place('digger', 1), top = groups.digtop.clone(); top.traverse((c) => { if (c.isMesh) c.castShadow = true; }); w.add(top); movers.diggers.push(top); w.position.set(x, terrainH(x, -y) - .1, -y); w.rotation.y = a; w.scale.setScalar(s); w.userData.sh.visible = false; }
   const L = smoothLine(D.road), acc = [0]; for (let i = 1; i < L.length; i++) acc.push(acc[i - 1] + L[i].distanceTo(L[i - 1])); movers.road = { L, acc, len: acc[acc.length - 1] };
   // one kind of truck per lane, evenly spaced: after LOOP seconds each truck stands where the next one was
   const V = 11.5; movers.gap = V * LOOP; movers.n = Math.ceil(movers.road.len / movers.gap); for (const [k, side, off] of [['dump', 1, .25], ['tanker', -1, .62]]) for (let i = 0; i < movers.n; i++) movers.trucks.push({ w: place(k), i, side, off });
@@ -165,7 +165,8 @@ function apply(c, sh) {
 }
 const ease = (t) => t < .5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function goTo(i, now = performance.now(), dur) { const v = views[i]; stage = i; drag.vx = drag.vy = 0; const dist = cur.t.distanceTo(v.t); fly = { t0: now, dur: reduce ? 1 : dur || clamp(1700 + dist * 5.5, 2000, 3800), a: { ...cur, t: cur.t.clone(), sh: shift }, b: v, hop: clamp(dist / 260, 0, .8) }; ui(i); }
-function stepFly(now) { const k = clamp((now - fly.t0) / fly.dur, 0, 1), e = ease(k), { a, b, hop } = fly; cur.t.lerpVectors(a.t, b.t, e); cur.az = lerp(a.az, b.az, e); cur.el = lerp(a.el, b.el, e) + Math.sin(e * Math.PI) * hop * .10; cur.d = Math.exp(lerp(Math.log(a.d), Math.log(b.d), e)) * (1 + Math.sin(e * Math.PI) * hop * .35); cur.f = lerp(a.f, b.f, e); shift = lerp(a.sh, b.shift, e); if (k === 1) fly = null; }
+function along({ a, b, hop }, e) { cur.t.lerpVectors(a.t, b.t, e); cur.az = lerp(a.az, b.az, e); cur.el = lerp(a.el, b.el, e) + Math.sin(e * Math.PI) * hop * .10; cur.d = Math.exp(lerp(Math.log(a.d), Math.log(b.d), e)) * (1 + Math.sin(e * Math.PI) * hop * .35); cur.f = lerp(a.f, b.f, e); shift = lerp(a.sh, b.shift, e); }
+function stepFly(now) { const k = clamp((now - fly.t0) / fly.dur, 0, 1); along(fly, ease(k)); if (k === 1) fly = null; }
 const drag = { on: false, x: 0, y: 0, vx: 0, vy: 0, pts: new Map(), pd: 0 };
 const zoom = (k) => { const l = views[stage].lim; drag.zt = clamp((drag.zt || cur.d) * k, l[3], l[4]); fly = null; };
 function controls() {
@@ -192,7 +193,8 @@ const pv = new THREE.Vector3(); const stepPins = () => { if (stage) return; for 
 
 /* ───────── animation ───────── */
 const roadAt = (s, side, out) => { const { L, acc, len } = movers.road; const on = s > .5 && s < len - .5; out.visible = out.userData.sh.visible = on; if (!on) return; let i = 1; while (acc[i] < s) i++; const k = (s - acc[i - 1]) / (acc[i] - acc[i - 1]), a = L[i - 1], b = L[i], c = L[Math.min(i + 1, L.length - 1)], dx = lerp(b.x - a.x, c.x - b.x || b.x - a.x, k), dz = lerp(b.z - a.z, c.z - b.z || b.z - a.z, k), n = Math.hypot(dx, dz); out.position.set(lerp(a.x, b.x, k) - dz / n * 2.35 * side, .1, lerp(a.z, b.z, k) + dx / n * 2.35 * side); out.rotation.y = Math.atan2(-dz * side, dx * side); };
-function animate(t) { U.time.value = t; if (kiln) kiln.rotation.x = t * 2 * Math.PI / LOOP; for (const b of movers.belts) b.offset.y = -((t * 7 / LOOP) % 1); const gap = movers.gap, u = (t / LOOP) % 1; for (const k of movers.trucks) { const s = (k.i + (k.off + u) % 1) * gap; roadAt(k.side > 0 ? s : movers.road.len - s, k.side, k.w); if (k.w.visible) movers.shadow(k.w, 11); } }
+const SWING = [[-.55, .35, 0], [.62, -.30, .3], [-.5, .5, .55], [.45, -.45, .15], [-.4, .5, .7]], swing = (p) => { p = ((p % 1) + 1) % 1; const s = (x) => (1 - Math.cos(Math.PI * clamp(x, 0, 1))) / 2; return s((p - .08) / .32) - s((p - .55) / .35); };   // turn, wait at the bucket, turn back, wait
+function animate(t) { U.time.value = t; movers.diggers.forEach((g, i) => { const [a, b, o] = SWING[i]; g.rotation.y = lerp(a, b, swing(t / LOOP + o)); }); if (kiln) kiln.rotation.x = t * 2 * Math.PI / LOOP; for (const b of movers.belts) b.offset.y = -((t * 7 / LOOP) % 1); const gap = movers.gap, u = (t / LOOP) % 1; for (const k of movers.trucks) { const s = (k.i + (k.off + u) % 1) * gap; roadAt(k.side > 0 ? s : movers.road.len - s, k.side, k.w); if (k.w.visible) movers.shadow(k.w, 11); } }
 let pr = maxPR, movePR = maxPR, slow = 0, fast = 0, avg = 16, prev = 0, restAt = 0; const lastCam = new THREE.Vector3();
 const setPR = (v) => { v = clamp(v, .6, maxPR); if (Math.abs(v - pr) > .01) { pr = v; r.setPixelRatio(pr); } };
 function adapt(now) {      // fewer pixels while the camera moves on slower machines, full sharpness when it rests
@@ -206,9 +208,19 @@ async function start() {
   const hud = $('#fps'); let n = 0, last = performance.now(), pt = last; r.setAnimationLoop(() => { const now = performance.now(), dt = Math.min(60, now - pt); pt = now; if (fly) { stepFly(now); drag.zt = 0; } else stepDrag(dt); animate(now / 1000); apply(cur, shift); adapt(now); r.render(scene, cam); stepPins(); n++; if (now - last > 1000) { hud.textContent = `${Math.round(n * 1000 / (now - last))} frames per second, ${Math.round(pr / maxPR * 100)}% resolution`; n = 0; last = now; } });
 }
 window.shot = (o, t = 3) => { if (typeof o === 'number') { const v = views[o]; stage = o; cur.t.copy(v.t); Object.assign(cur, { az: v.az, el: v.el, d: v.d, f: v.f }); shift = v.shift; ui(o); } else { cur.t.copy(o.uv ? uv(...o.uv) : new THREE.Vector3(o.w[0], o.w[2], -o.w[1])); Object.assign(cur, { az: o.az * RAD, el: o.el * RAD, d: o.d, f: o.f || 30 }); shift = 0; } animate(t); apply(cur, shift); r.render(scene, cam); stepPins(); return { calls: r.info.render.calls, tris: r.info.render.triangles }; };
-// one frame of a video clip. c = { from, to, dur } for a flight that ends at loop time 0, or { loop } for a stop with a slow camera sway
-window.clipFrame = (k, c, fps) => {
-  let T; if (c.loop !== undefined) { T = k / fps; if (!k) window.shot(c.loop, 0); const v = views[c.loop], w = (1 - Math.cos(T / LOOP * 2 * Math.PI)) / 2; cur.az = v.az + w * (c.sway ?? 3) * RAD; cur.el = v.el + w * .5 * RAD; cur.d = v.d * (1 - w * .025); shift = v.shift; }
-  else { T = LOOP - c.dur + k / fps; if (!k) { window.shot(c.from, T); goTo(c.to, 0, c.dur * 1000); } if (fly) stepFly(k / fps * 1000); }
-  animate(T); apply(cur, shift); r.render(scene, cam); };
+// ───────── video clips. Every stage zooms in from the whole plant and out to it again, so any stage can follow any other.
+//   { loop: i }  12 s, still camera      { in: i }  whole plant to stage i      { out: i }  stage i back to the whole plant      { tour: 1 }  all stages in one film
+// Clock: in-clips run 0 to IN, so stage loops start at IN. Out-clips end at 0, where the whole-plant loop starts. That way every join is exact.
+const CLIP = { in: 3.2, out: 2.8, hold0: 2, fly: 3.8, hold: 4, back: 3.4 }, soft = (x) => (1 - Math.cos(Math.PI * clamp(x, 0, 1))) / 2; window.CLIP = { ...CLIP, loop: LOOP, tour: CLIP.hold0 + (STAGES.length - 1) * (CLIP.fly + CLIP.hold) + CLIP.back };
+const pose = (i, w = 0) => { const v = views[i]; return { t: v.t, az: v.az + w * 2.6 * RAD, el: v.el + w * .4 * RAD, d: v.d * (1 - w * .035), f: v.f, sh: v.shift, shift: v.shift }; };
+const move = (a, b, e) => along({ a, b, hop: clamp(a.t.distanceTo(b.t) / 260, 0, .8) }, e), stand = (p) => { cur.t.copy(p.t); Object.assign(cur, { az: p.az, el: p.el, d: p.d, f: p.f }); shift = p.sh; };
+function tourAt(t) { const n = STAGES.length, step = CLIP.fly + CLIP.hold; if (t <= CLIP.hold0) return stand(pose(0)); t -= CLIP.hold0; const i = Math.floor(t / step), u = t - i * step; if (i >= n - 1) return move(pose(n - 1, 1), pose(0), soft((t - (n - 1) * step) / CLIP.back)); if (u < CLIP.fly) return move(pose(i, i ? 1 : 0), pose(i + 1), soft(u / CLIP.fly)); stand(pose(i + 1, soft((u - CLIP.fly) / CLIP.hold))); }
+let mix, clip;
+window.clipFrame = (k, c, fps, sub = 1) => {                      // sub > 1: several moments per frame are averaged, like the shutter of a real camera
+  const id = JSON.stringify(c); if (id !== clip) { clip = id; animate(0); r.shadowMap.needsUpdate = true; stand(pose(0)); apply(cur, shift); r.render(scene, cam); }   // same shadows at the start of every clip
+  for (let j = 0; j < sub; j++) { const t = (k + j / sub * .5) / fps; let T = t;
+    if (c.loop !== undefined) { T = t + (c.loop ? CLIP.in : 0); stand(pose(c.loop)); } else if (c.in) move(pose(0), pose(c.in), soft(t / CLIP.in)); else if (c.out) { T = t - CLIP.out; move(pose(c.out), pose(0), soft(t / CLIP.out)); } else tourAt(t);
+    animate(((T % LOOP) + LOOP) % LOOP); if (c.loop === 1 || c.in === 1 || c.out === 1 || (c.tour && t > CLIP.hold0 && t < CLIP.hold0 + CLIP.fly * 2 + CLIP.hold)) r.shadowMap.needsUpdate = true; apply(cur, shift); r.render(scene, cam); if (sub === 1) return gl;
+    if (!mix) { mix = document.createElement('canvas'); mix.width = gl.width; mix.height = gl.height; mix.x = mix.getContext('2d', { alpha: false }); } mix.x.globalAlpha = 1 / (j + 1); mix.x.drawImage(gl, 0, 0); }
+  return mix; };
 start().catch((e) => { console.error(e); document.body.classList.add('failed'); });

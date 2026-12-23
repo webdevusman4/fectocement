@@ -184,7 +184,7 @@ K.grp = 'digger'; BLK = (.13, .13, .14)
 for y in (-1.3, 1.3):
     for x in (-1.75, 1.75): K.tube('steel', (x, y - .32, .52), (x, y + .32, .52), .52, n=16, tint=BLK)
     K.rbox('steel', -1.75, 1.75, y - .32, y + .32, .94, 1.04, BLK, ch=0); K.rbox('steel', -1.75, 1.75, y - .32, y + .32, .0, .1, BLK, ch=0); K.rbox('steel', -1.6, 1.6, y - .2, y + .2, .2, .86, YEL, ch=0); [K.tube('steel', (x, y - .3, .28), (x, y + .3, .28), .17, n=10, tint=GREY) for x in (-1.1, -.55, 0, .55, 1.1)]
-K.rbox('steel', -1.2, 1.2, -1.1, 1.1, .5, .95, BLK); K.tube('steel', (0, 0, .9), (0, 0, 1.2), .85, n=20, tint=GREY); K.rbox('steel', -2.1, 1.5, -1.3, 1.3, 1.2, 1.5, BLK)
+K.rbox('steel', -1.2, 1.2, -1.1, 1.1, .5, .95, BLK); K.tube('steel', (0, 0, .9), (0, 0, 1.2), .85, n=20, tint=GREY); K.grp = 'digtop'; K.rbox('steel', -2.1, 1.5, -1.3, 1.3, 1.2, 1.5, BLK)
 K.rbox('steel', -2.0, .1, -1.28, .45, 1.5, 2.35, YEL, ch=.1); K.rbox('steel', -2.6, -1.7, -1.3, 1.3, 1.35, 2.55, YEL, ch=.22); K.rbox('steel', -1.7, -.2, .45, 1.28, 1.5, 2.2, YEL, ch=.08); K.tube('steel', (-1.5, -.8, 2.4), (-1.5, -.8, 2.95), .08, tint=BLK); K.rbox('steel', -1.3, -.5, -1.0, 0, 2.35, 2.45, BLK, ch=0)
 for x in (-.1, 1.35):
     for y in (.38, 1.22): K.beam((x, y, 1.5), (x * .9 + .06, y, 3.05), .1, YEL)
