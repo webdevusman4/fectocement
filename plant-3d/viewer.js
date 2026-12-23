@@ -215,6 +215,7 @@ const CLIP = { in: 3.2, out: 2.8, hold0: 2, fly: 3.8, hold: 4, back: 3.4 }, soft
 const pose = (i, w = 0) => { const v = views[i]; return { t: v.t, az: v.az + w * 2.6 * RAD, el: v.el + w * .4 * RAD, d: v.d * (1 - w * .035), f: v.f, sh: v.shift, shift: v.shift }; };
 const move = (a, b, e) => along({ a, b, hop: clamp(a.t.distanceTo(b.t) / 260, 0, .8) }, e), stand = (p) => { cur.t.copy(p.t); Object.assign(cur, { az: p.az, el: p.el, d: p.d, f: p.f }); shift = p.sh; };
 function tourAt(t) { const n = STAGES.length, step = CLIP.fly + CLIP.hold; if (t <= CLIP.hold0) return stand(pose(0)); t -= CLIP.hold0; const i = Math.floor(t / step), u = t - i * step; if (i >= n - 1) return move(pose(n - 1, 1), pose(0), soft((t - (n - 1) * step) / CLIP.back)); if (u < CLIP.fly) return move(pose(i, i ? 1 : 0), pose(i + 1), soft(u / CLIP.fly)); stand(pose(i + 1, soft((u - CLIP.fly) / CLIP.hold))); }
+window.pinSpots = () => { window.shot(0); return pins.map(({ at }) => { const p = at.clone().project(cam); return [+(p.x * 50 + 50).toFixed(2), +(50 - p.y * 50).toFixed(2)]; }); };   // label positions on the whole-plant video, in percent
 let mix, clip;
 window.clipFrame = (k, c, fps, sub = 1) => {                      // sub > 1: several moments per frame are averaged, like the shutter of a real camera
   const id = JSON.stringify(c); if (id !== clip) { clip = id; animate(0); r.shadowMap.needsUpdate = true; stand(pose(0)); apply(cur, shift); r.render(scene, cam); }   // same shadows at the start of every clip
