@@ -4,8 +4,14 @@
   "description": "Builds the 3D plant page. Output is plain static files in ../public/plant-3d (no Node.js needed on the server).",
   "scripts": {
     "bundle": "esbuild viewer.js --bundle --minify --format=esm --outfile=../public/plant-3d/plant.js",
-    "compress": "gltf-transform meshopt build/raw.glb ../public/plant-3d/plant.glb --level high --quantize-position 16 --quantize-texcoord 16 --quantize-normal 10"
+    "compress": "gltf-transform meshopt build/raw.glb ../public/plant-3d/plant.glb --level high --quantize-position 16 --quantize-texcoord 16 --quantize-normal 10",
+    "tour": "esbuild tour/tour.js --bundle --minify --target=es2020 --outfile=../public/plant-tour/tour.js && cp tour/index.html ../public/plant-3d/fecto-logo.svg ../public/plant-3d/inter.woff2 ../public/plant-tour/"
   },
-  "dependencies": { "three": "^0.188.0" },
-  "devDependencies": { "@gltf-transform/cli": "^4.5.1", "esbuild": "^0.28.2" }
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "esbuild": "^0.28.2"
+  }
 }
