@@ -14,7 +14,8 @@ Figures in `stages.js` are sample data. Confirm each one with Fecto before launc
 | `textures.py` | surface textures, all generated |
 | `bake.py`, `export.py` | light bake in Blender, then the GLB |
 | `viewer.js`, `stages.js`, `index.html` | the page: camera, animation, stage copy |
-| `shots.js`, `skyline.py` | checks: stage screenshots, hill outline against the photo |
+| `shots.js`, `live.js`, `skyline.py` | checks: stage screenshots, page test on desktop and phone sizes, hill outline against the photo |
+| `video.js`, `pack.py` | tour video rendered frame by frame, single-file preview |
 
 Rebuild: `npm install`, then `PY=/path/to/python ./rebuild.sh`
 (Python needs `bpy`, `numpy`, `scipy` and `pillow`). It takes about four minutes on four CPU cores.
