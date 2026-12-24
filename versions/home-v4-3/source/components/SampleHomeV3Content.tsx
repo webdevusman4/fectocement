@@ -4,7 +4,7 @@ import React from 'react';
 import StatsBento from './StatsBento';
 import FounderLegacy from './FounderLegacy';
 import CompanyHistory from './CompanyHistory';
-import PlantAnatomy from './PlantAnatomy';
+import PlantTourHero from './PlantTourHero';
 import StakeholderRoutingGrid from './StakeholderRoutingGrid';
 import ProductPortfolio from './ProductPortfolio';
 import SustainabilitySection from './SustainabilitySection';
@@ -27,8 +27,8 @@ const SCREENSHOT_SAFE_MODE = false;
  * Sample Home Page Experience (V4.3)
  *
  * Features:
- * - Hero: Plant Anatomy (variant="hero"): intro copy over the plant aerial, scroll crossfades into the anatomy, then scroll drives the stages,
- *   with the page <h1> in the intro and a quote action ("Fly through" on mobile). Replaces the former HeroSection carousel.
+ * - Hero: Plant tour (PlantTourHero): the page <h1> and quote action over a video of the 3D plant. Each stage button zooms in to that stage,
+ *   and "Play full tour" runs one film from quarry to packing. The former scroll-driven hero is kept in PlantAnatomy.tsx.
  * - Stats Bento Section in normal flow below the hero.
  * - Founder Legacy (V4.3): executive-restraint reveals, static editorial background, and composed portrait.
  * - Company History (V4.3): compact sample timeline with one-time clip reveals and one scroll-linked rail.
@@ -42,13 +42,8 @@ export default function SampleHomeV3Content({
 }: SampleHomeV3ContentProps) {
   return (
     <div className="relative isolate">
-      {/* 1. Hero - Plant Anatomy drone tour (scroll-pinned stage tour on desktop, open from the first frame) */}
-      <PlantAnatomy
-        variant="hero"
-        onRequestQuote={() => onRequestQuote()}
-        staticReveal={SCREENSHOT_SAFE_MODE}
-        className="relative"
-      />
+      {/* 1. Hero - video tour of the 3D plant model, one zoom in and zoom out per stage */}
+      <PlantTourHero onRequestQuote={() => onRequestQuote()} />
 
       {/* 2. Stats Bento Section - normal flow below the hero */}
       <div className="relative z-20 mt-12 sm:mt-16 mb-12 sm:mb-16 w-full flex justify-center px-3 sm:px-4">

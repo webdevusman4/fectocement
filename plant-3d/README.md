@@ -18,7 +18,7 @@ Figures in `stages.js` are sample data. Confirm each one with Fecto before launc
 | `video.js`, `clips.sh`, `loopcheck.js` | website clips rendered frame by frame (per stage: zoom in, 12 s loop, zoom out; plus the full tour), check that they join without a jump |
 | `pack.py` | single-file preview |
 | `encode.sh` | clips to website sizes (1080p, 720p) and posters in `public/plant-tour/` |
-| `tour/` | the video tour page: `tour.js` player, `meta.js` label positions, `check.js` click-through test, `pack.py` single-file demo |
+| `tour/` | the video tour: `engine.js` player (shared with the homepage), `tour.js` stand-alone page, `check-site.js` and `check-home.js` click-through tests, `meta.js` label positions, `check.js` click-through test, `pack.py` single-file demo |
 
 Rebuild: `npm install`, then `PY=/path/to/python ./rebuild.sh`
 (Python needs `bpy`, `numpy`, `scipy` and `pillow`). It takes about four minutes on four CPU cores.
@@ -29,3 +29,7 @@ Rebuild: `npm install`, then `PY=/path/to/python ./rebuild.sh`
 Each stage has `<id>-in`, `<id>-loop` and `<id>-out`. Going from one stage to another plays out, then in.
 Rebuild after a change to the model, a camera view or a time: `./clips.sh` (about 90 minutes, start it three times at once),
 `node tour/meta.js`, `./encode.sh`, `npm run tour`.
+
+The homepage hero is `versions/home-v4-3/source/components/PlantTourHero.tsx` (markup), `PlantTourHero.module.css` (plain CSS) and
+`tour/engine.js` (plain JavaScript). It reads its copy from `stages.js` and its videos from `/plant-tour/`.
+Test it with `npx next build && npx next start -p 3100`, then `node tour/check-home.js desktop|tour|phone|small|land|tablet|laptop|still`.

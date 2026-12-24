@@ -3,8 +3,8 @@ import HomeV43Page from '../versions/home-v4-3/source/page';
 /**
  * Homepage — serves the V4.3 composition.
  *
- * Plant Anatomy is the hero (intro copy over the 3D plant aerial, scroll crossfade into the
- * stage tour), followed by Stats, Founder Legacy, Company History, Stakeholder paths, Products
+ * The plant tour is the hero (intro copy over a video of the 3D plant, with a zoom in and out
+ * for each production stage), followed by Stats, Founder Legacy, Company History, Stakeholder paths, Products
  * (rotating 3D bag), Sustainability, Iconic Projects and the footer.
  *
  * Edit versions/home-v4-3/source/ to change it. The previous homepage composition is still
